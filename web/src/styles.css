@@ -1,0 +1,494 @@
+@import "tailwindcss";
+
+/* Night theme, set by the opening island: dark plum glass panels with a hairline light edge, white text,
+   hand-lettered Amatic SC for headings, labels and buttons, Nunito for body text, warm orange only for focus.
+   Token names are kept from the old light theme: "ink" is now the text color, "cream" the dark surface. */
+@theme {
+  --color-bg: #170f22;
+  --color-cream: #1c1328;
+  --color-panel: #1c1328;
+  --color-panel-2: #241832;
+  --color-panel-3: rgb(255 255 255 / 0.08);
+  --color-line: rgb(255 240 230 / 0.12);
+  --color-line-strong: rgb(255 240 230 / 0.22);
+  --color-ink: #fdf6ef;
+  --color-muted: #d9cbe0;
+  --color-dim: #b7a7c4;
+  --color-orange: #ff9b5c;
+  --color-cyan: #5cc8f2;
+  --color-pink: #f0709b;
+  --color-warn: #ff6b57;
+  --color-danger: #ff8a7a;
+  --color-ok: #74d38c;
+  --color-focus: #ffb27a;
+  --color-on-light: #1c1030;
+  --color-on-accent: #2a1206;
+
+  --font-display: "Amatic SC", "Chalkboard SE", "Comic Sans MS", cursive;
+  --font-sans: "Nunito", ui-rounded, system-ui, -apple-system, sans-serif;
+  --font-mono: "Nunito", ui-rounded, system-ui, sans-serif;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* ---------- base ---------- */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  color-scheme: dark;
+  background: var(--color-bg);
+}
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+input,
+textarea,
+select {
+  font-size: 16px;
+  font-family: inherit;
+}
+button,
+a,
+[role="button"],
+[role="tab"] {
+  touch-action: manipulation;
+}
+button,
+[role="button"],
+[role="tab"] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+/* Containers focused by script (dialogs) don't need a ring; their first control gets one on Tab. */
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+::selection {
+  background: rgb(255 155 92 / 0.4);
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+/* Amatic SC is tall and narrow: size it by cap height so existing px sizes stay readable. */
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  font-size-adjust: cap-height 0.78;
+}
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hand-lettered label (section names, field labels, stat names), the same voice as the island sign-in.
+   Amatic SC is already all small caps; 22px is the smallest size it stays readable at. */
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: rgb(255 255 255 / 0.8);
+  line-height: 1.05;
+}
+
+/* Printed-paper grain over the 3D world, under the HUD. */
+.paper-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.33 0 0 0 0 0.2 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+  mix-blend-mode: overlay;
+  opacity: 0.12;
+}
+.paper-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgb(10 4 20 / 0.45) 100%);
+}
+
+@layer components {
+  /* ---------- surfaces ---------- */
+  .panel,
+  .hud-panel {
+    position: relative;
+    background: rgb(28 19 40 / 0.86);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    backdrop-filter: blur(14px) saturate(1.2);
+    color: var(--color-ink);
+    border-radius: 20px;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 240 230 / 0.13),
+      0 12px 32px -12px rgb(5 0 15 / 0.7);
+  }
+  .menu-item {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 12px;
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    color: var(--color-ink);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 120ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .menu-item:hover {
+      background: var(--color-panel-3);
+    }
+  }
+
+  /* Dark glass hint chip, white text. */
+  .hint-chip {
+    border-radius: 999px;
+    background: rgb(28 19 40 / 0.78);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    color: var(--color-ink);
+    font-weight: 800;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 240 230 / 0.12),
+      0 4px 16px -8px rgb(5 0 15 / 0.6);
+  }
+
+  /* Pet speech bubble: warm white paper with a tail, dark text, so it pops on the night world. */
+  .bubble {
+    position: relative;
+    background: #fff8f0;
+    color: #2a1a33;
+    border-radius: 18px;
+    box-shadow: 0 10px 26px -12px rgb(5 0 15 / 0.8);
+  }
+  .bubble::after {
+    content: "";
+    position: absolute;
+    left: 28px;
+    bottom: -7px;
+    width: 14px;
+    height: 14px;
+    background: #fff8f0;
+    transform: rotate(45deg);
+  }
+
+  /* ---------- buttons ----------
+     One pill, hand-lettered, as on the island sign-in.
+     primary: 2px white outline, fills white on hover. ghost: thinner, dimmer outline. quiet: text only. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 999px;
+    border: 1.5px solid transparent;
+    background: transparent;
+    color: #fff;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 26px;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      transform 120ms var(--ease-out),
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease,
+      opacity 160ms ease;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+  .btn-primary {
+    border-width: 2px;
+    border-color: #fff;
+  }
+  .btn-ghost {
+    border-color: rgb(255 255 255 / 0.4);
+  }
+  .btn-quiet {
+    color: rgb(255 255 255 / 0.72);
+  }
+  /* A button sitting straight on the 3D world (not inside a panel) gets the panel's glass behind it. */
+  .btn-float {
+    background: rgb(28 19 40 / 0.86);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    backdrop-filter: blur(14px) saturate(1.2);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover:not(:disabled) {
+      background: #fff;
+      color: var(--color-on-light);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      border-color: #fff;
+      background: rgb(255 255 255 / 0.1);
+    }
+    .btn-quiet:hover:not(:disabled),
+    .link:hover {
+      color: #fff;
+    }
+    .btn-float:hover:not(:disabled) {
+      background: rgb(48 34 64 / 0.94);
+    }
+  }
+
+  /* ---------- inputs ---------- */
+  .field {
+    width: 100%;
+    min-height: 46px;
+    padding: 0 16px;
+    border-radius: 14px;
+    background: rgb(255 255 255 / 0.04);
+    border: 1.5px solid rgb(255 255 255 / 0.35);
+    color: var(--color-ink);
+    font-weight: 600;
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+  textarea.field {
+    padding: 12px 16px;
+    line-height: 1.45;
+    resize: none;
+  }
+  .field::placeholder {
+    color: rgb(255 255 255 / 0.5);
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-focus);
+    box-shadow: 0 0 0 3px rgb(255 178 122 / 0.25);
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--color-danger);
+  }
+  select.field option {
+    background: var(--color-panel-2);
+    color: var(--color-ink);
+  }
+}
+
+/* ---------- meters ---------- */
+.meter-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgb(255 240 230 / 0.12);
+  overflow: hidden;
+}
+.meter-fill {
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  transform-origin: left center;
+  transition:
+    transform 700ms var(--ease-out),
+    background-color 300ms ease;
+}
+.meter-warn .meter-track {
+  background: rgb(229 83 61 / 0.16);
+}
+@keyframes warn-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+.warn-dot {
+  animation: warn-blink 1.2s steps(2, jump-none) infinite;
+}
+
+/* Sensor ON dot */
+@keyframes rec-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(229 83 61 / 0.55);
+  }
+  100% {
+    box-shadow: 0 0 0 7px rgb(229 83 61 / 0);
+  }
+}
+.rec-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-warn);
+  animation: rec-pulse 1.4s var(--ease-out) infinite;
+}
+
+@keyframes dots {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+.typing span {
+  animation: dots 1.2s ease infinite;
+}
+.typing span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.typing span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spinner {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 2px solid rgb(255 240 230 / 0.2);
+  border-top-color: currentColor;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes skeleton {
+  50% {
+    opacity: 0.5;
+  }
+}
+.skeleton {
+  background: rgb(255 240 230 / 0.08);
+  border-radius: 12px;
+  animation: skeleton 1.4s ease-in-out infinite;
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 240 230 / 0.22) transparent;
+}
+
+.safe-x {
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+}
+.safe-bottom {
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  .btn:active:not(:disabled) {
+    transform: none;
+  }
+  .meter-fill {
+    transition: background-color 200ms ease;
+  }
+}
+
+/* Inputs show their own border + glow on focus; skip the global outline ring there. */
+.field:focus-visible {
+  outline: none;
+}
+
+/* Logged-out sign-in drawn into the island scene: hand-lettered white, no box, like the "click to start" label. */
+.island-auth {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding: 0;
+  color: #fff;
+}
+.island-auth [role='tablist'] {
+  display: flex;
+  gap: 20px;
+  background: transparent;
+  padding: 0;
+}
+.island-auth [role='tab'] {
+  min-height: 0;
+  padding: 0 0 2px;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgb(255 255 255 / 0.6);
+  transition: color 150ms ease;
+}
+.island-auth [role='tab']:hover {
+  color: rgb(255 255 255 / 0.85);
+}
+.island-auth [role='tab'][aria-selected='true'] {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 7px;
+}
+.island-auth .field {
+  min-height: 42px;
+  padding: 4px 2px;
+  border: 0;
+  border-bottom: 2px solid rgb(255 255 255 / 0.55);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #fff;
+  font-size: 17px;
+}
+.island-auth .field::placeholder {
+  color: rgb(255 255 255 / 0.45);
+}
+.island-auth .field:focus,
+.island-auth .field:focus-visible {
+  outline: none;
+  border-bottom-color: #ffb27a;
+  box-shadow: 0 2px 0 0 #ffb27a;
+}
+.island-auth .text-dim {
+  color: rgb(255 255 255 / 0.5);
+}
+.island-auth .btn-primary {
+  min-height: 52px;
+  font-size: 30px;
+}
